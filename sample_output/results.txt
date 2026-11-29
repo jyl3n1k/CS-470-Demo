@@ -1,0 +1,46 @@
+Sparse Top-k MoE: inference-only proof of concept
+8 experts, d=8, h=16; 2112 float64 parameters
+Parameter bytes: 16896 (unchanged when k changes)
+Fixed identity router and seeded, untrained two-layer ReLU experts.
+
+slide_example: N=1, k=2, capacity=None
+Expert evaluations: 2; all-expert baseline: 8
+Requested load: [0, 1, 0, 0, 0, 1, 0, 0]
+Executed load:  [0, 1, 0, 0, 0, 1, 0, 0]
+Dropped routes: 0
+First token gate weights: [0.0, 0.622459, 0.0, 0.0, 0.0, 0.377541, 0.0, 0.0]
+First layer output: [0.542774, -0.17476, -1.886013, -1.617442, -1.272778, -1.635458, 0.039479, 0.700785]
+
+diverse_top1: N=8, k=1, capacity=None
+Expert evaluations: 8; all-expert baseline: 64
+Requested load: [1, 1, 1, 1, 1, 1, 1, 1]
+Executed load:  [1, 1, 1, 1, 1, 1, 1, 1]
+Dropped routes: 0
+First token gate weights: [0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+First layer output: [0.370062, -0.875997, -3.046957, -3.063518, -1.824252, -2.314742, 1.095401, 0.665705]
+
+diverse_top2: N=8, k=2, capacity=None
+Expert evaluations: 16; all-expert baseline: 64
+Requested load: [2, 2, 2, 2, 2, 2, 2, 2]
+Executed load:  [2, 2, 2, 2, 2, 2, 2, 2]
+Dropped routes: 0
+First token gate weights: [0.0, 0.622459, 0.0, 0.0, 0.0, 0.377541, 0.0, 0.0]
+First layer output: [0.542774, -0.17476, -1.886013, -1.617442, -1.272778, -1.635458, 0.039479, 0.700785]
+
+diverse_all_experts: N=8, k=8, capacity=None
+Expert evaluations: 64; all-expert baseline: 64
+Requested load: [8, 8, 8, 8, 8, 8, 8, 8]
+Executed load:  [8, 8, 8, 8, 8, 8, 8, 8]
+Dropped routes: 0
+First token gate weights: [0.041374, 0.557044, 0.005599, 0.025094, 0.010203, 0.337864, 0.002277, 0.020546]
+First layer output: [0.555072, -0.3012, -1.677301, -1.52597, -1.061922, -1.406473, -0.02969, 0.480775]
+
+overflow: N=8, k=2, capacity=2
+Expert evaluations: 4; all-expert baseline: 64
+Requested load: [0, 8, 0, 0, 0, 8, 0, 0]
+Executed load:  [0, 2, 0, 0, 0, 2, 0, 0]
+Dropped routes: 12
+First token gate weights: [0.0, 0.622459, 0.0, 0.0, 0.0, 0.377541, 0.0, 0.0]
+First layer output: [0.542774, -0.17476, -1.886013, -1.617442, -1.272778, -1.635458, 0.039479, 0.700785]
+Last layer output (fully dropped): [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+Last residual output x + MoE(x): [0.8, 3.4, -1.2, 0.3, -0.6, 2.9, -2.1, 0.1]
